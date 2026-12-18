@@ -333,9 +333,18 @@ def main() -> None:
 
     save_cache(cache)
 
+    # 공유 미리보기(og:image)용 대표 표지: 종합 1위 → 없으면 국내소설 → 나머지 분야 첫 책
+    og_image = ""
+    og_order = ["total", "korean"] + [k for k, _, _ in CATEGORIES if k not in ("total", "korean")]
+    for key in og_order:
+        if collected.get(key) and collected[key][0].get("cover"):
+            og_image = collected[key][0]["cover"]
+            break
+
     tpl = TEMPLATE_PATH.read_text(encoding="utf-8")
     out = (
         tpl.replace("{{UPDATED_DATE}}", date_str)
+        .replace("{{OG_IMAGE}}", html.escape(og_image, quote=True))
         .replace("{{TOTAL_COUNT}}", str(total_count))
         .replace("{{CARDS_HTML}}", cards_html)
     )

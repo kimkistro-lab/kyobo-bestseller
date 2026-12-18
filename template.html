@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘의 교보문고 베스트셀러</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --accent: #2563EB;
+    --accent-bg: rgba(37, 99, 235, 0.10);
+    --amber: #B45309;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --green: #15803D;
+    --green-bg: rgba(22, 163, 74, 0.12);
+    --red: #DC2626;
+    --red-bg: rgba(220, 38, 38, 0.10);
+    --purple: #7C3AED;
+    --purple-bg: rgba(124, 58, 237, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent: #60A5FA;
+      --accent-bg: rgba(96, 165, 250, 0.16);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.16);
+      --green: #4ADE80;
+      --green-bg: rgba(74, 222, 128, 0.15);
+      --red: #F87171;
+      --red-bg: rgba(248, 113, 113, 0.16);
+      --purple: #A78BFA;
+      --purple-bg: rgba(167, 139, 250, 0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    background: #14181F;
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 20px;
+    overflow: hidden;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .hero-sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.45;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .hero-stat strong {
+    font-size: 15px;
+    margin-left: 4px;
+    color: #FFFFFF;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .hero-action-btn {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .hero-action-btn:active { transform: scale(0.97); }
+  .hero-action-btn.done {
+    background: rgba(22, 163, 74, 0.85);
+    border-color: rgba(74, 222, 128, 0.7);
+  }
+  .html-drawer {
+    display: none;
+    margin-top: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 10px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .html-drawer.open { display: flex; }
+  .html-drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .html-drawer-close {
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .html-textarea {
+    width: 100%;
+    height: 120px;
+    border-radius: 8px;
+    border: none;
+    padding: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #111214;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box .glyph {
+    position: absolute;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--quiet);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 0 14px 0 40px;
+    outline: none;
+    appearance: none;
+  }
+  .search-input:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .search-input::placeholder {
+    color: var(--faint);
+  }
+  .chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .book-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .book-card.hidden {
+    display: none;
+  }
+  .book-top {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .cover-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    width: 82px;
+    aspect-ratio: 1 / 1.45;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--fill);
+  }
+  .cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .rank-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: rgba(17, 18, 20, 0.86);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .info-col {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .info-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    height: 23px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-top3 { background: var(--amber-bg); color: var(--amber); }
+  .badge-new { background: var(--green-bg); color: var(--green); }
+  .badge-steady { background: var(--accent-bg); color: var(--accent); }
+  .badge-cat { background: var(--purple-bg); color: var(--purple); }
+  .wish-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: transform 120ms ease-out;
+  }
+  .wish-btn:active { transform: scale(0.95); }
+  .wish-btn.wished {
+    background: var(--red-bg);
+    color: var(--red);
+  }
+  .wish-btn .glyph {
+    width: 17px;
+    height: 17px;
+  }
+  .book-title {
+    margin: 0;
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .book-meta {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .store-ranks {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .store-pill {
+    background: var(--fill);
+    color: var(--quiet);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .book-desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .book-hook {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .review-box {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .review-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .review-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--text);
+  }
+  .book-foot {
+    margin-top: auto;
+    padding-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .price-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .price-now {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .price-rating {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: transform 120ms ease-out;
+  }
+  .btn-link.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .btn-link:active { transform: scale(0.97); }
+  .empty {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+    display: none;
+  }
+  .empty.show { display: block; }
+  .foot-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--faint);
+    padding-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <h1 class="hero-title">오늘의 교보문고 베스트셀러</h1>
+        <p class="hero-sub">{{UPDATED_DATE}} 기준 · 교보문고 종합 및 7개 분야별 30권씩(주간·월간·연간 합산) 정리</p>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">전체 도서<strong>{{TOTAL_COUNT}}권</strong></div>
+      <div class="hero-stat">분야별<strong>각 30권</strong></div>
+      <div class="hero-stat">카테고리<strong>8개 분야</strong></div>
+      <div class="hero-stat">읽을 책 찜<strong id="wish-count">0권</strong></div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="search-box">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      <input class="search-input" id="search" type="search" placeholder="제목, 작가, 분야, 분위기 검색">
+    </div>
+    <div class="chips" role="tablist">
+      <button class="chip active" data-filter="korean">국내소설 {{COUNT_korean}}</button>
+      <button class="chip" data-filter="total">종합 TOP {{COUNT_total}}</button>
+      <button class="chip" data-filter="foreign">외국소설 {{COUNT_foreign}}</button>
+      <button class="chip" data-filter="essay">에세이 {{COUNT_essay}}</button>
+      <button class="chip" data-filter="economics">경제·경영 {{COUNT_economics}}</button>
+      <button class="chip" data-filter="self">자기계발 {{COUNT_self}}</button>
+      <button class="chip" data-filter="humanities">인문 {{COUNT_humanities}}</button>
+      <button class="chip" data-filter="science">과학 {{COUNT_science}}</button>
+      <button class="chip" data-filter="all">전체 {{TOTAL_COUNT}}</button>
+      <button class="chip" data-filter="wish">내가 찜한 책</button>
+    </div>
+  </section>
+
+  <section class="grid" id="book-grid">
+{{CARDS_HTML}}
+  </section>
+
+  <div class="empty" id="empty-state">조건에 맞는 책이 없어요.</div>
+  <div class="foot-note">매일 오전 9시 10분(KST) GitHub Actions로 자동 업데이트됩니다.</div>
+</div>
+
+<script>
+(function() {
+  const chips = document.querySelectorAll('.chip');
+  const cards = document.querySelectorAll('.book-card');
+  const searchInput = document.getElementById('search');
+  const emptyState = document.getElementById('empty-state');
+  const wishCountEl = document.getElementById('wish-count');
+  let activeFilter = 'korean';
+
+  function getWishKey(id) { return 'book_wish_' + id; }
+  function isWished(id) { return localStorage.getItem(getWishKey(id)) === '1'; }
+
+  function refreshWishes() {
+    let count = 0;
+    document.querySelectorAll('.wish-btn').forEach(btn => {
+      const id = btn.dataset.wish;
+      const wished = isWished(id);
+      btn.classList.toggle('wished', wished);
+      if (wished) count++;
+    });
+    wishCountEl.textContent = count + '권';
+  }
+
+  function applyFilter() {
+    const q = searchInput.value.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(card => {
+      const id = card.dataset.id;
+      const tags = (card.dataset.tags || '').split(' ');
+      const hay = (card.dataset.search || '').toLowerCase() + ' ' + card.querySelector('.book-title').textContent.toLowerCase();
+      let passFilter = true;
+      if (activeFilter === 'wish') passFilter = isWished(id);
+      else if (activeFilter !== 'all') passFilter = tags.includes(activeFilter);
+      const passQuery = !q || hay.includes(q);
+      const show = passFilter && passQuery;
+      card.classList.toggle('hidden', !show);
+      if (show) {
+        const rankAttr = card.getAttribute('data-rank-' + activeFilter);
+        const badge = card.querySelector('.rank-badge');
+        if (rankAttr && badge) {
+          badge.textContent = rankAttr;
+          card.style.order = rankAttr;
+        } else {
+          card.style.order = '';
+        }
+        visible++;
+      }
+    });
+    emptyState.classList.toggle('show', visible === 0);
+  }
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeFilter = chip.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  searchInput.addEventListener('input', applyFilter);
+
+  document.querySelectorAll('.wish-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.wish;
+      if (isWished(id)) localStorage.removeItem(getWishKey(id));
+      else localStorage.setItem(getWishKey(id), '1');
+      refreshWishes();
+      if (activeFilter === 'wish') applyFilter();
+    });
+  });
+
+  refreshWishes();
+  applyFilter();
+})();
+</script>
+</body>
+</html>

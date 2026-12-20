@@ -84,7 +84,7 @@ EXTRACT_JS = """
     const text = li.innerText;
     const priceM = text.match(/(\\d{1,3}(?:,\\d{3})+\\s*원)/);
     const ratingM = text.match(/(\\d+\\.\\d+|\\d+)\\s*\\(([\\d,]+)개의 리뷰\\)/);
-    const moodM = text.match(/(최고예요|재밌어요|도움돼요|힐링돼요|추천해요|고마워요)/);
+    const moodM = text.match(/(최고예요|재밌어요|도움돼요|힐링돼요|추천해요|고마워요|집중돼요|좋아해요|공감돼요)/);
     items.push({
       pid,
       title: titleLink.innerText.trim(),

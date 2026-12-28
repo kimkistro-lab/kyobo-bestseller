@@ -197,6 +197,8 @@ def scrape_kyobobook() -> Dict[str, List[dict]]:
 
                 rows = page.evaluate(EXTRACT_JS)
                 for row in rows:
+                    # 목록의 상태 배지 문구('예약판매' 등)가 제목 앞에 붙어 들어오는 경우 제거
+                    row["title"] = re.sub(r"^(?:예약판매|새창보기)\s*", "", row["title"]).strip()
                     pid = row["pid"]
                     if pid in seen_per_cat[key]:
                         continue

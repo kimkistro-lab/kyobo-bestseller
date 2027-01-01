@@ -177,37 +177,52 @@ def scrape_kyobobook() -> Dict[str, List[dict]]:
         )
         page = context.new_page()
 
+        def collect(url: str, key: str, period_label: str) -> None:
+            if len(collected[key]) >= TARGET_PER_CAT:
+                return
+            print(f"Fetching {period_label}/{key}: {url}")
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            try:
+                page.wait_for_selector('a.prod_link[href*="/detail/S"]', timeout=15000)
+                page.wait_for_timeout(800)
+            except Exception:
+                print(f"  -> timeout waiting for book list on {url}")
+                return
+
+            rows = page.evaluate(EXTRACT_JS)
+            for row in rows:
+                # 목록의 상태 배지 문구('예약판매' 등)가 제목 앞에 붙어 들어오는 경우 제거
+                row["title"] = re.sub(r"^(?:예약판매|새창보기)\s*", "", row["title"]).strip()
+                pid = row["pid"]
+                if pid in seen_per_cat[key]:
+                    continue
+                seen_per_cat[key].add(pid)
+                row["cat_rank"] = len(collected[key]) + 1
+                row["period_label"] = period_label
+                collected[key].append(row)
+                if len(collected[key]) >= TARGET_PER_CAT:
+                    break
+
         for period, period_label in PERIODS:
             for key, slug, _ in CATEGORIES:
-                if len(collected[key]) >= TARGET_PER_CAT:
-                    continue
                 if slug:
                     url = f"https://store.kyobobook.co.kr/bestseller/total/{period}/{slug}?page=1&per=30"
                 else:
                     url = f"https://store.kyobobook.co.kr/bestseller/total/{period}?page=1&per=50"
+                collect(url, key, period_label)
 
-                print(f"Fetching {period}/{key}: {url}")
-                page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                try:
-                    page.wait_for_selector('a.prod_link[href*="/detail/S"]', timeout=15000)
-                    page.wait_for_timeout(800)
-                except Exception:
-                    print(f"  -> timeout waiting for book list on {url}")
+        # 주간·월간·연간을 합쳐도 30권이 안 차면(예: 새해 첫날이라 연간 차트가 비어 있을 때)
+        # 지난달 월간 차트(ymw=YYYYMM)로 부족분을 이어서 채움
+        kst = datetime.timezone(datetime.timedelta(hours=9))
+        cursor = datetime.datetime.now(kst).date().replace(day=1)
+        for _ in range(4):
+            cursor = (cursor - datetime.timedelta(days=1)).replace(day=1)
+            ymw = cursor.strftime("%Y%m")
+            for key, slug, _ in CATEGORIES:
+                if not slug or len(collected[key]) >= TARGET_PER_CAT:
                     continue
-
-                rows = page.evaluate(EXTRACT_JS)
-                for row in rows:
-                    # 목록의 상태 배지 문구('예약판매' 등)가 제목 앞에 붙어 들어오는 경우 제거
-                    row["title"] = re.sub(r"^(?:예약판매|새창보기)\s*", "", row["title"]).strip()
-                    pid = row["pid"]
-                    if pid in seen_per_cat[key]:
-                        continue
-                    seen_per_cat[key].add(pid)
-                    row["cat_rank"] = len(collected[key]) + 1
-                    row["period_label"] = period_label
-                    collected[key].append(row)
-                    if len(collected[key]) >= TARGET_PER_CAT:
-                        break
+                url = f"https://store.kyobobook.co.kr/bestseller/total/monthly/{slug}?page=1&per=30&ymw={ymw}"
+                collect(url, key, "월간")
 
         browser.close()
     return collected
